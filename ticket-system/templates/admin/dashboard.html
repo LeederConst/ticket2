@@ -1,0 +1,40 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Дашборд - Билетная система{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h1>Дашборд</h1>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Мероприятия</h3>
+            <p class="stat-number">{{ stats.total_events }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Заказы</h3>
+            <p class="stat-number">{{ stats.total_orders }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Билеты продано</h3>
+            <p class="stat-number">{{ stats.total_tickets }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Общая выручка</h3>
+            <p class="stat-number">
+                {% if stats.total_revenue is not none %}
+                    {{ "%.2f"|format(stats.total_revenue) }} руб.
+                {% else %}
+                    0.00 руб.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+    
+    <div class="dashboard-actions">
+        <a href="{{ url_for('admin_create_event') }}" class="btn btn-primary">Создать мероприятие</a>
+        <a href="{{ url_for('admin_events') }}" class="btn btn-secondary">Все мероприятия</a>
+        <a href="{{ url_for('admin_reports') }}" class="btn btn-secondary">Отчеты</a>
+    </div>
+</div>
+{% endblock %}

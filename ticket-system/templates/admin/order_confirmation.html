@@ -1,0 +1,52 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Подтверждение заказа - Онлайн-продажа билетов{% endblock %}
+
+{% block content %}
+<div class="order-confirmation">
+    <h1>Заказ успешно создан!</h1>
+    
+    <div class="order-details">
+        <h2>Детали заказа #{{ order[0] }}</h2>
+        <p><strong>Клиент:</strong> {{ order[1] }} ({{ order[2] }})</p>
+        <p><strong>Мероприятие:</strong> {{ order[3] }}</p>
+        <p><strong>Дата и время:</strong> {{ order[4] }}</p>
+        <p><strong>Количество билетов:</strong> {{ order[5] }}</p>
+        <p><strong>Общая стоимость:</strong> {{ "%.2f"|format(order[6]) }} руб.</p>
+        <p><strong>Дата заказа:</strong> {{ order[7] }}</p>
+        
+        <h3>Выбранные места:</h3>
+        {% if order[9] is defined and order[9] is iterable %}
+            <ul>
+                {% for seat in order[9] %}
+                    <li>Ряд {{ seat[0] }}, Место {{ seat[1] }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Информация о местах недоступна</p>
+        {% endif %}
+    </div>
+    
+    <div class="order-actions">
+        <a href="{{ url_for('admin_event_detail', event_id=order[8]) }}" class="btn btn-primary">Вернуться к мероприятию</a>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">На главную</a>
+        <a href="{{ url_for('download_ticket', order_id=order[0]) }}" class="btn btn-primary">Скачать билеты (PDF)</a>
+        
+        <!-- Кнопка для отправки билетов на email -->
+        <form action="{{ url_for('admin_send_tickets_email', order_id=order[0]) }}" method="post" style="display: inline;">
+            <button type="submit" class="btn btn-info">Отправить билеты на email</button>
+        </form>
+    </div>
+    
+    <!-- Сообщения о результате отправки -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert alert-info mt-3">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+</div>
+{% endblock %}

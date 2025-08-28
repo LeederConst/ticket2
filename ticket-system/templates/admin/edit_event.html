@@ -1,0 +1,70 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Редактирование мероприятия - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="edit-event">
+    <h1>Редактирование мероприятия</h1>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label for="name">Название мероприятия:</label>
+            <input type="text" id="name" name="name" value="{{ event[1] }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Описание:</label>
+            <textarea id="description" name="description" rows="4">{{ event[2] }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="venue">Место проведения:</label>
+            <input type="text" id="venue" name="venue" value="{{ event[3] }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="rows">Количество рядов:</label>
+            <input type="number" id="rows" name="rows" min="1" value="{{ event[5] }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="seats_per_row">Количество мест в ряду:</label>
+            <input type="number" id="seats_per_row" name="seats_per_row" min="1" value="{{ event[6] }}" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+        <a href="{{ url_for('admin_event_detail', event_id=event[0]) }}" class="btn btn-secondary">Отмена</a>
+        
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+            Удалить мероприятие
+        </button>
+    </form>
+</div>
+
+<!-- Модальное окно подтверждения удаления -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Подтверждение удаления</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Вы уверены, что хотите удалить мероприятие "{{ event[1] }}"?
+                Это действие нельзя отменить.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <form action="{{ url_for('admin_delete_event', event_id=event[0]) }}" method="POST">
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Подключение Bootstrap JS для модальных окон -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}

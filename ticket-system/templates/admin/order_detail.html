@@ -1,0 +1,55 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Детали заказа #{{ order[0] }} - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="order-details-page">
+    <h1>Детали заказа #{{ order[0] }}</h1>
+    
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Информация о заказе</h5>
+            <p><strong>Клиент:</strong> {{ order[1] }} ({{ order[2] }})</p>
+            <p><strong>Мероприятие:</strong> {{ order[3] }}</p>
+            <p><strong>Дата и время сеанса:</strong> {{ order[4] }}</p>
+            <p><strong>Количество билетов:</strong> {{ order[5] }}</p>
+            <p><strong>Общая стоимость:</strong> {{ "%.2f"|format(order[6]) }} руб.</p>
+            <p><strong>Дата заказа:</strong> {{ order[7] }}</p>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Выбранные места</h5>
+            {% if order[9] is defined and order[9] is iterable and order[9]|length > 0 %}
+                <ul>
+                    {% for seat in order[9] %}
+                        <li>Ряд {{ seat[0] }}, Место {{ seat[1] }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Информация о местах недоступна</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="order-actions">
+        <a href="{{ url_for('admin_orders') }}" class="btn btn-secondary">Назад к списку заказов</a>
+        <a href="{{ url_for('download_ticket', order_id=order[0]) }}" class="btn btn-primary">Скачать билеты (PDF)</a>
+        
+        <form action="{{ url_for('admin_send_tickets_email', order_id=order[0]) }}" method="post" style="display: inline;">
+            <button type="submit" class="btn btn-info">Отправить билеты на email</button>
+        </form>
+    </div>
+    
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert alert-info mt-3">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+</div>
+{% endblock %}

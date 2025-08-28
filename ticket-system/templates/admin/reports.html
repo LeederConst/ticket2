@@ -1,0 +1,64 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Отчеты - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="reports-page">
+    <h1>Отчеты о продажах</h1>
+    
+    {% if session.role == 'manager' %}
+    <div class="alert alert-info">
+        Показаны отчеты только по вашим мероприятиям.
+    </div>
+    {% endif %}
+    
+    <form method="GET" class="report-filter">
+        <div class="form-group">
+            <label for="start_date">Начальная дата:</label>
+            <input type="date" id="start_date" name="start_date" value="{{ start_date }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="end_date">Конечная дата:</label>
+            <input type="date" id="end_date" name="end_date" value="{{ end_date }}">
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Применить фильтр</button>
+    </form>
+    
+    {% if report %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Мероприятие</th>
+                <th>Дата и время</th>
+                <th>Кол-во заказов</th>
+                <th>Продано билетов</th>
+                <th>Выручка (руб)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in report %}
+            <tr>
+                <td>{{ row[0] }}</td>
+                <td>{{ row[1] }}</td>
+                <td>{{ row[2] }}</td>
+                <td>{{ row[3] }}</td>
+                <td>{{ "%.2f"|format(row[4]) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="report-total">
+                <td colspan="2"><strong>ИТОГО:</strong></td>
+                <td><strong>{{ total_orders }}</strong></td>
+                <td><strong>{{ total_tickets }}</strong></td>
+                <td><strong>{{ "%.2f"|format(total_revenue) }} руб.</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+    {% else %}
+    <p>Нет данных для отчета за выбранный период.</p>
+    {% endif %}
+</div>
+{% endblock %}

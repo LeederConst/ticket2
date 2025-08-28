@@ -1,0 +1,116 @@
+{% extends "public/base_public.html" %}
+
+{% block title %}Выбор мест - Онлайн-продажа билетов{% endblock %}
+
+{% block content %}
+<div class="select-seats">
+    <h1>Выбор мест</h1>
+    <h2>{{ session[4] }} - {{ session[2] }}</h2>
+    <p><strong>Цена за билет:</strong> {{ "%.2f"|format(session[3]) }} руб.</p>
+    <p><strong>Доступно мест:</strong> {{ session[4] }}</p>
+    
+    <form method="POST" action="{{ url_for('public_create_order', session_id=session[0]) }}" class="order-form" id="order-form">
+        <div class="seats-layout">
+            <div class="screen">СЦЕНА</div>
+            
+            <div class="seats-grid">
+                {% for row_num in range(1, session[5] + 1) %}
+                <div class="seat-row">
+                    <span class="row-number">Ряд {{ row_num }}</span>
+                    {% for seat in seats_by_row[row_num] %}
+                        {% if seat[3] == 'available' %}
+                            <input type="checkbox" name="seat_ids" value="{{ seat[0] }}" id="seat-{{ seat[0] }}" class="seat-checkbox">
+                            <label for="seat-{{ seat[0] }}" class="seat available">{{ seat[2] }}</label>
+                        {% else %}
+                            <span class="seat occupied">{{ seat[2] }}</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="selected-seats">
+            <h3>Выбранные места:</h3>
+            <div id="selected-seats-list">Места не выбраны</div>
+        </div>
+        
+        <div class="form-group">
+            <label for="customer_name">Ваше имя:</label>
+            <input type="text" id="customer_name" name="customer_name" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="customer_email">Email:</label>
+            <input type="email" id="customer_email" name="customer_email" required>
+        </div>
+        
+        <div class="order-summary">
+            <p>Количество билетов: <span id="ticket-count">0</span></p>
+            <p>Общая стоимость: <span id="total-price">0.00</span> руб.</p>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" id="submit-btn" disabled>Купить билеты</button>
+        <a href="{{ url_for('public_event_detail', event_id=session[1]) }}" class="btn btn-secondary">Назад</a>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const checkboxes = document.querySelectorAll('.seat-checkbox');
+    const selectedList = document.getElementById('selected-seats-list');
+    const ticketCount = document.getElementById('ticket-count');
+    const totalPrice = document.getElementById('total-price');
+    const submitBtn = document.getElementById('submit-btn');
+    const pricePerTicket = {{ session[3] }};
+    const form = document.getElementById('order-form');
+    
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', updateSelection);
+    });
+    
+    // Обработчик отправки формы
+    form.addEventListener('submit', function(e) {
+        const selectedSeats = document.querySelectorAll('.seat-checkbox:checked');
+        if (selectedSeats.length === 0) {
+            e.preventDefault();
+            alert('Пожалуйста, выберите хотя бы одно место.');
+            return false;
+        }
+        return true;
+    });
+    
+    function updateSelection() {
+        const selectedSeats = [];
+        let total = 0;
+        
+        checkboxes.forEach(checkbox => {
+            if (checkbox.checked) {
+                const seatId = checkbox.value;
+                const label = document.querySelector(`label[for="seat-${seatId}"]`);
+                const rowElement = label.closest('.seat-row');
+                const rowNumber = rowElement.querySelector('.row-number').textContent.replace('Ряд ', '');
+                const seatNumber = label.textContent;
+                
+                selectedSeats.push(`Ряд ${rowNumber}, Место ${seatNumber}`);
+                total += pricePerTicket;
+            }
+        });
+        
+        // Обновляем список выбранных мест
+        if (selectedSeats.length > 0) {
+            selectedList.innerHTML = '<ul>' + selectedSeats.map(seat => `<li>${seat}</li>`).join('') + '</ul>';
+        } else {
+            selectedList.textContent = 'Места не выбраны';
+        }
+        
+        // Обновляем счетчик и стоимость
+        ticketCount.textContent = selectedSeats.length;
+        totalPrice.textContent = total.toFixed(2);
+        
+        // Активируем/деактивируем кнопку
+        submitBtn.disabled = selectedSeats.length === 0;
+    }
+});
+</script>
+{% endblock %}

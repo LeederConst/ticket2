@@ -1,0 +1,36 @@
+{% extends "public/base_public.html" %}
+
+{% block title %}Подтверждение заказа - Онлайн-продажа билетов{% endblock %}
+
+{% block content %}
+<div class="order-confirmation">
+    <h1>Заказ успешно создан!</h1>
+    
+    <div class="order-details">
+        <h2>Детали заказа #{{ order[0] }}</h2>
+        <p><strong>Клиент:</strong> {{ order[1] }} ({{ order[2] }})</p>
+        <p><strong>Мероприятие:</strong> {{ order[3] }}</p>
+        <p><strong>Дата и время:</strong> {{ order[4] }}</p>
+        <p><strong>Количество билетов:</strong> {{ order[5] }}</p>
+        <p><strong>Общая стоимость:</strong> {{ "%.2f"|format(order[6]) }} руб.</p>
+        <p><strong>Дата заказа:</strong> {{ order[7] }}</p>
+        
+        <h3>Выбранные места:</h3>
+        {% if order[9] is defined and order[9] is iterable %}
+            <ul>
+                {% for seat in order[9] %}
+                    <li>Ряд {{ seat[0] }}, Место {{ seat[1] }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Информация о местах недоступна</p>
+        {% endif %}
+    </div>
+    
+    <div class="order-actions">
+        <a href="{{ url_for('public_event_detail', event_id=order[8]) }}" class="btn btn-primary">Вернуться к мероприятию</a>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">На главную</a>
+        <a href="{{ url_for('download_ticket', order_id=order[0]) }}" class="btn btn-primary">Скачать билеты (PDF)</a>
+    </div>
+</div>
+{% endblock %}

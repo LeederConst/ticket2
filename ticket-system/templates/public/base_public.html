@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Онлайн-продажа билетов{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="nav-brand">Билетная система</a>
+            <div class="nav-menu">
+                <a href="{{ url_for('index') }}">Главная</a>
+                <a href="{{ url_for('public_events') }}">Мероприятия</a>
+                <a href="{{ url_for('about') }}">О нас</a>
+                <a href="{{ url_for('contact') }}">Контакты</a>
+                <a href="{{ url_for('admin_dashboard') }}" class="admin-link">Админ-панель</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Сообщения flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Основное содержимое -->
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Билетная система. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>

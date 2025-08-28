@@ -1,0 +1,32 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Покупка билетов - Билетная система{% endblock %}
+
+{% block content %}
+<div class="create-order">
+    <h1>Покупка билетов</h1>
+    <h2>{{ session[5] }} - {{ session[2] }}</h2>
+    <p><strong>Цена за билет:</strong> {{ "%.2f"|format(session[3]) }} руб.</p>
+    <p><strong>Доступно мест:</strong> {{ session[4] }}</p>
+    
+    <form method="POST" class="order-form">
+        <div class="form-group">
+            <label for="quantity">Количество билетов:</label>
+            <input type="number" id="quantity" name="quantity" min="1" max="{{ session[4] }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="customer_name">Ваше имя:</label>
+            <input type="text" id="customer_name" name="customer_name" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="customer_email">Email:</label>
+            <input type="email" id="customer_email" name="customer_email" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Купить билеты</button>
+        <a href="{{ url_for('event_detail', event_id=session[1]) }}" class="btn btn-secondary">Отмена</a>
+    </form>
+</div>
+{% endblock %}

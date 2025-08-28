@@ -1,0 +1,50 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{{ event[1] }} - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="event-detail">
+    <div class="event-header">
+        <h1>{{ event[1] }}</h1>
+        <div class="event-actions">
+            <a href="{{ url_for('admin_edit_event', event_id=event[0]) }}" class="btn btn-primary">Редактировать</a>
+            <a href="{{ url_for('admin_create_session', event_id=event[0]) }}" class="btn btn-success">Добавить сеанс</a>
+        </div>
+    </div>
+    
+    <p class="event-description">{{ event[2] }}</p>
+    <p><strong>Место проведения:</strong> {{ event[3] }}</p>
+    <p><strong>Всего мест:</strong> {{ event[4] }}</p>
+    <p><strong>Рядов:</strong> {{ event[5] }}</p>
+    <p><strong>Мест в ряду:</strong> {{ event[6] }}</p>
+    
+    <h2>Сеансы</h2>
+    {% if sessions %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Дата и время</th>
+                <th>Цена (руб)</th>
+                <th>Доступно мест</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in sessions %}
+            <tr>
+                <td>{{ s[1] }}</td>
+                <td>{{ "%.2f"|format(s[2]) }}</td>
+                <td>{{ s[3] }}</td>
+                <td>
+                    <a href="{{ url_for('admin_select_seats', session_id=s[0]) }}" class="btn btn-sm btn-info">Просмотр мест</a>
+                    <a href="{{ url_for('admin_export_barcodes', session_id=s[0]) }}" class="btn btn-sm btn-info">Экспорт штрихкодов</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Пока нет доступных сеансов.</p>
+    {% endif %}
+</div>
+{% endblock %}
